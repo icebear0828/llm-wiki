@@ -61,3 +61,6 @@ GEMINI.md.bak-*
 # Local-only credential fragments and Claude Code worktrees
 token/
 .claude/worktrees/
+
+# Local-only layered architecture notes (kept on disk, not in repo)
+docs/architecture/
