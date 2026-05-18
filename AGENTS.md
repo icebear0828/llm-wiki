@@ -110,6 +110,7 @@ wiki/
 │   ├── llmwiki-0.1.0-py3-none-any.whl
 │   └── llmwiki-0.1.0.tar.gz
 ├── docs/
+│   ├── architecture/
 │   ├── NOTEBOOKLM_FIRST_ROADMAP.md
 │   ├── PRODUCT_EVAL.md
 │   ├── SETUP.en.md
@@ -202,8 +203,8 @@ wiki/
 ├── wiki/
 │   ├── artifacts/
 │   └── techniques/
-├── AGENTS.md
 ├── AGENTS.md.bak-20260511-010022
+├── AGENTS.md.bak-20260517-165647
 ├── CLAUDE.md
 ├── GEMINI.md
 ├── LICENSE
