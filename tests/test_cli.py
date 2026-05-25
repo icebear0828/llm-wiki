@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -495,3 +496,40 @@ def test_notecraft_verify_json_passes_on_topic_workspace(tmp_path: Path) -> None
     payload = json.loads(result.output)
     assert payload["status"] == "ok"
     assert payload["problems"] == []
+
+
+def test_notecraft_gc_dry_run_lists_candidates_without_deleting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner.invoke(app, ["init", "--path", str(tmp_path)])
+    note = tmp_path / "raw" / "old.md"
+    note.write_text("---\nstatus: done\n---\nbody\n", encoding="utf-8")
+    os.utime(note, (0, 0))
+    idx_path = tmp_path / ".llmwiki" / "notebooks.json"
+    idx_path.parent.mkdir(parents=True, exist_ok=True)
+    idx_path.write_text(
+        json.dumps(
+            {
+                "_schema_version": 2,
+                "raw/old.md": "nb-old",
+                "raw/orphan.md": "nb-orphan",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    def fail_delete(_notebook_ids: list[str]) -> None:
+        raise AssertionError("dry-run must not call NotebookLM delete")
+
+    monkeypatch.setattr("llmwiki.notecraft.delete", fail_delete)
+
+    result = runner.invoke(
+        app, ["notecraft", "gc", "--vault", str(tmp_path), "--days", "1", "--dry-run"]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "raw/old.md: nb-old" in result.output
+    assert "raw/orphan.md: nb-orphan" in result.output
+    payload = json.loads(idx_path.read_text(encoding="utf-8"))
+    assert payload["raw/old.md"] == "nb-old"
+    assert payload["raw/orphan.md"] == "nb-orphan"
