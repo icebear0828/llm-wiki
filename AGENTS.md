@@ -205,8 +205,7 @@ wiki/
 │   └── techniques/
 ├── AGENTS.md.bak-20260511-010022
 ├── AGENTS.md.bak-20260517-165647
-├── CLAUDE.md
-├── GEMINI.md
+├── AGENTS.md.bak-20260518-010518
 ├── LICENSE
 ├── README.en.md
 ├── README.md
