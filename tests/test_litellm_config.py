@@ -89,3 +89,23 @@ def test_write_config_returns_path(tmp_path: Path) -> None:
     assert result == out
     assert out.is_file()
     assert "model_list:" in out.read_text(encoding="utf-8")
+
+
+def test_write_config_atomic(tmp_path: Path) -> None:
+    from dataclasses import replace
+    out = tmp_path / "litellm.yaml"
+    cfg = replace(_sample_cfg(), rag_enabled=True)
+
+    
+    result = write_config(cfg, out)
+    assert result == out
+    assert out.is_file()
+    
+    # Assert RAG shim file is successfully written
+    shim_path = out.parent / "llmwiki_rag_shim.py"
+    assert shim_path.is_file()
+    
+    # Assert absolutely NO residual .tmp files remain in the target directory
+    temp_files = list(tmp_path.glob("*.tmp"))
+    assert len(temp_files) == 0, f"residual temporary files found: {temp_files}"
+

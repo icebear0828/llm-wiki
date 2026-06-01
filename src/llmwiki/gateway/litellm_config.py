@@ -65,9 +65,22 @@ def render_yaml(cfg: GatewayConfig) -> str:
 
 
 def write_config(cfg: GatewayConfig, out: Path) -> Path:
+    import os
+
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render_yaml(cfg), encoding="utf-8")
+    
+    # Atomically write LiteLLM generated config
+    tmp_out = out.with_suffix(out.suffix + ".tmp")
+    tmp_out.write_text(render_yaml(cfg), encoding="utf-8")
+    os.replace(tmp_out, out)
+    
+    # Atomically write RAG shim module if RAG is enabled
     if cfg.rag_enabled:
-        (out.parent / RAG_SHIM_FILENAME).write_text(RAG_SHIM_BODY, encoding="utf-8")
+        shim_path = out.parent / RAG_SHIM_FILENAME
+        tmp_shim = shim_path.with_suffix(shim_path.suffix + ".tmp")
+        tmp_shim.write_text(RAG_SHIM_BODY, encoding="utf-8")
+        os.replace(tmp_shim, shim_path)
+        
     return out
+
